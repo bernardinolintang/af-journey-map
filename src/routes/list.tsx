@@ -26,6 +26,7 @@ function ListPage() {
     locations,
     visits,
     loading,
+    locationsError,
     toggleVisit,
     isVisited,
     visitedCount,
@@ -59,6 +60,7 @@ function ListPage() {
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-4 pb-8">
+      {locationsError && <p className="text-sm text-muted-foreground">{locationsError}</p>}
       <ProgressBar
         visited={visitedCount}
         total={totalCount}

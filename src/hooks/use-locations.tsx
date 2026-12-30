@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { FALLBACK_LOCATIONS } from "@/data/fallback-locations";
 import { useAuth } from "./use-auth";
 
 export interface Location {
@@ -32,17 +33,57 @@ export function useLocations() {
   const [locations, setLocations] = useState<Location[]>([]);
   const [visits, setVisits] = useState<Visit[]>([]);
   const [loading, setLoading] = useState(true);
+  const [locationsError, setLocationsError] = useState<string | null>(null);
+  const [usingFallbackLocations, setUsingFallbackLocations] = useState(false);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
-    const { data: locs } = await supabase
+    const { data: locs, error: locsError } = await supabase
       .from("locations")
       .select("*")
       .eq("country", "SG")
       .or("is_active.is.null,is_active.eq.true")
       .order("name");
 
-    if (locs) setLocations(locs as Location[]);
+    if (locs && locs.length > 0) {
+      setLocations(locs as Location[]);
+      setLocationsError(null);
+      setUsingFallbackLocations(false);
+    } else {
+      // Retry with only the original columns. This still works if the
+      // sync metadata columns are missing from the live database.
+      const { data: basicLocs, error: basicError } = await supabase
+        .from("locations")
+        .select("id,name,address,lat,lng,country,region,is_24h")
+        .eq("country", "SG")
+        .order("name");
+
+      if (basicLocs && basicLocs.length > 0) {
+        setLocations(
+          basicLocs.map((loc) => ({
+            ...loc,
+            af_source_id: null,
+            af_url: null,
+            status: "Open",
+            is_active: true,
+            last_seen_at: null,
+            source_updated_at: null,
+          })) as Location[],
+        );
+        setLocationsError(null);
+        setUsingFallbackLocations(false);
+      } else {
+        // Never show a silent 0 outlets. Use the saved outlet list from
+        // the seed migration so visitors can still browse the map while
+        // the live database is checked.
+        console.error("Could not load live outlets", locsError ?? basicError);
+        setLocations(FALLBACK_LOCATIONS);
+        setLocationsError(
+          "Live outlet data could not load, so a saved outlet list is shown.",
+        );
+        setUsingFallbackLocations(true);
+      }
+    }
 
     if (user) {
       const { data: vis } = await supabase.from("visits").select("*").eq("user_id", user.id);
@@ -59,6 +100,9 @@ export function useLocations() {
 
   const toggleVisit = async (locationId: string): Promise<{ requiresAuth: boolean }> => {
     if (!user) return { requiresAuth: true };
+    // Saved fallback outlets are for browsing only. Their ids are not
+    // database rows, so do not try to save a visit against them.
+    if (locationId.startsWith("fallback-")) return { requiresAuth: true };
 
     const existing = visits.find((v) => v.location_id === locationId);
     if (existing) {
@@ -116,6 +160,8 @@ export function useLocations() {
     locations,
     visits,
     loading,
+    locationsError,
+    usingFallbackLocations,
     toggleVisit,
     updateVisit,
     isVisited,

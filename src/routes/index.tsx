@@ -37,6 +37,7 @@ function HomePage() {
     locations,
     visits,
     loading,
+    locationsError,
     toggleVisit,
     updateVisit,
     isVisited,
@@ -78,6 +79,9 @@ function HomePage() {
 
   return (
     <main className="flex flex-col" style={{ height: "calc(100svh - 60px)" }}>
+      {locationsError && (
+        <p className="px-4 sm:px-6 pt-2 text-sm text-muted-foreground">{locationsError}</p>
+      )}
       <div className="px-4 sm:px-6 pt-2 pb-1.5 w-full shrink-0">
         <MapDashboard
           visited={visitedCount}

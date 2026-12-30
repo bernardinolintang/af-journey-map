@@ -1,6 +1,10 @@
 # AF Tracker SG
 
-> Track every Anytime Fitness outlet you've visited across Singapore — on an interactive Google Map with 3D view, a searchable list, and personal progress stats.
+I like trying different Anytime Fitness clubs, so I built this to track which Singapore outlets I have visited and which ones I have not.
+
+AF Tracker SG shows the outlets on an interactive Google Map with a searchable list and simple progress stats. It is for members like me who enjoy exploring new clubs and want to see their progress.
+
+**Live demo:** [af-journey-map.vercel.app](https://af-journey-map.vercel.app)
 
 ---
 
@@ -22,7 +26,7 @@ AF Tracker SG is a personal fitness journey tracker for Anytime Fitness members 
 - Browse **all AF outlets** across Singapore on an interactive Google Map
 - Switch between **Map**, **Satellite**, and **3D** views
 - **Mark outlets as visited** with a single tap (requires free account)
-- See your **progress** — how many of the total outlets you've hit
+- See your **progress** and how many of the total outlets you have visited
 - **Search and filter** the full outlet list by name, region, or visit status
 
 The app is fully responsive across mobile, tablet, and desktop.
